@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sistema Escolar — Gestión de Calificaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   VARIABLES Y RESET
+══════════════════════════════════════════════ */
+:root {
+  --bg:       #070b14;
+  --bg2:      #0d1220;
+  --bg3:      #131929;
+  --surf:     #192033;
+  --surf2:    #1f2840;
+  --border:   #2a3550;
+  --border2:  #374260;
+  --text:     #e2e8f8;
+  --muted:    #6b7a9e;
+  --accent:   #3b82f6;
+  --accent2:  #60a5fa;
+  --purple:   #8b5cf6;
+  --green:    #10b981;
+  --red:      #ef4444;
+  --yellow:   #f59e0b;
+  --orange:   #f97316;
+  --cyan:     #06b6d4;
+  --r:        8px;
+  --r2:       14px;
+  --shadow:   0 4px 24px rgba(0,0,0,.5);
+  --shadow2:  0 8px 48px rgba(0,0,0,.6);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:'Inter',sans-serif;outline:none}
+input,select{
+  font-family:'Inter',sans-serif;
+  background:var(--bg3);
+  border:1.5px solid var(--border);
+  color:var(--text);
+  border-radius:var(--r);
+  padding:.6rem .9rem;
+  font-size:.9rem;
+  width:100%;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(59,130,246,.15);
+}
+input::placeholder{color:var(--muted)}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
+code{
+  background:var(--bg3);
+  padding:.1rem .4rem;
+  border-radius:5px;
+  font-size:.82rem;
+  color:var(--accent2);
+  font-family:monospace;
+}
+
+/* ══════════════════════════════════════════════
+   UTILIDADES
+══════════════════════════════════════════════ */
+.hidden{display:none!important}
+.flex{display:flex}
+.items-center{align-items:center}
+.gap-1{gap:.5rem}.gap-2{gap:1rem}.gap-3{gap:1.5rem}
+
+/* Botones */
+.btn{
+  border:none;border-radius:var(--r);
+  padding:.65rem 1.4rem;font-size:.9rem;font-weight:600;
+  transition:all .2s;letter-spacing:.01em;display:inline-flex;
+  align-items:center;gap:.5rem;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  color:#fff;
+}
+.btn-primary:hover{opacity:.85;transform:translateY(-1px);box-shadow:0 4px 20px rgba(59,130,246,.35)}
+.btn-secondary{
+  background:var(--surf);color:var(--muted);
+  border:1.5px solid var(--border);
+}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent2);background:rgba(59,130,246,.06)}
+.btn-sm{padding:.4rem .9rem;font-size:.82rem}
+.btn-full{width:100%;justify-content:center}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.btn-danger:hover{background:rgba(239,68,68,.22)}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{color:var(--red);border-color:var(--red);background:rgba(239,68,68,.06)}
+
+/* Badges */
+.badge{
+  display:inline-block;padding:.2rem .65rem;border-radius:999px;
+  font-size:.74rem;font-weight:600;letter-spacing:.03em;white-space:nowrap;
+}
+.badge-green{background:rgba(16,185,129,.13);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.badge-red{background:rgba(239,68,68,.13);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.badge-yellow{background:rgba(245,158,11,.13);color:var(--yellow);border:1px solid rgba(245,158,11,.3)}
+.badge-blue{background:rgba(59,130,246,.13);color:var(--accent2);border:1px solid rgba(59,130,246,.3)}
+.badge-purple{background:rgba(139,92,246,.13);color:#a78bfa;border:1px solid rgba(139,92,246,.3)}
+
+/* Colores cal */
+.c-ok{color:var(--green);font-weight:600}
+.c-fail{color:var(--red);font-weight:600}
+.c-extr{color:var(--yellow);font-weight:700}
+.c-null{color:var(--muted)}
+
+/* Form */
+.fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.fg label{
+  font-size:.75rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted);
+}
+.form-error{
+  color:var(--red);font-size:.85rem;padding:.5rem .8rem;
+  background:rgba(239,68,68,.08);border-radius:var(--r);
+  border-left:3px solid var(--red);margin-bottom:.8rem;
+}
+
+/* Tabla */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r2);border:1px solid var(--border)}
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+.tbl thead tr{background:var(--bg3)}
+.tbl th{
+  padding:.8rem 1rem;text-align:left;font-size:.72rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+  white-space:nowrap;border-bottom:1px solid var(--border);
+}
+.tbl td{
+  padding:.7rem 1rem;border-bottom:1px solid rgba(42,53,80,.5);
+  vertical-align:middle;white-space:nowrap;
+}
+.tbl tbody tr:hover{background:rgba(255,255,255,.018)}
+.tbl tbody tr:last-child td{border-bottom:none}
+
+/* Cal input inline */
+.ci{
+  width:62px!important;text-align:center;padding:.32rem .3rem!important;
+  font-size:.86rem;border-radius:6px!important;
+}
+.ci.fail{border-color:rgba(239,68,68,.5)!important;background:rgba(239,68,68,.06)!important}
+.ci.ok{border-color:rgba(16,185,129,.4)!important}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:1.8rem;right:1.8rem;z-index:9999;
+  padding:.85rem 1.4rem;border-radius:var(--r2);font-weight:500;font-size:.9rem;
+  box-shadow:var(--shadow2);display:none;animation:fadeUp .3s;
+}
+#toast.ok{background:var(--green);color:#fff}
+#toast.err{background:var(--red);color:#fff}
+
+/* Animaciones */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeIn .35s ease both}
+
+/* Fondo decorativo */
+.bg-orb{
+  position:fixed;border-radius:50%;filter:blur(100px);opacity:.08;
+  pointer-events:none;z-index:0;
+}
+.orb1{width:600px;height:600px;background:var(--purple);top:-200px;right:-200px}
+.orb2{width:450px;height:450px;background:var(--accent);bottom:-150px;left:-150px}
+.orb3{width:300px;height:300px;background:var(--cyan);top:40%;left:50%}
+
+/* ══════════════════════════════════════════════
+   PANTALLA: LOGIN
+══════════════════════════════════════════════ */
+#screen-login{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:2rem 1rem;position:relative;z-index:1;
+}
+.login-wrap{width:100%;max-width:420px}
+
+/* Grid de fondo */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,.03) 1px,transparent 1px);
+  background-size:52px 52px;pointer-events:none;z-index:0;
+}
+
+.login-logo{
+  text-align:center;margin-bottom:2.5rem;animation:fadeIn .5s ease;
+}
+.logo-icon{
+  font-size:3.2rem;display:block;margin-bottom:.6rem;
+  filter:drop-shadow(0 4px 20px rgba(59,130,246,.5));
+}
+.login-logo h1{
+  font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;
+  letter-spacing:-.03em;
+  background:linear-gradient(135deg,var(--text),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.login-logo p{color:var(--muted);font-size:.92rem;font-weight:300;margin-top:.3rem}
+
+.toggle-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:.4rem;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:.35rem;margin-bottom:1.2rem;
+  animation:fadeIn .4s .1s both;
+}
+.tb{
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.65rem;border:none;border-radius:10px;
+  font-size:.88rem;font-weight:500;color:var(--muted);
+  background:transparent;transition:all .25s;
+}
+.tb.on{
+  background:var(--surf2);color:var(--text);
+  box-shadow:0 2px 12px rgba(0,0,0,.4);
+}
+.tb:hover:not(.on){color:var(--text)}
+.tb-icon{font-size:1.1rem}
+
+.login-card{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:2rem;box-shadow:var(--shadow);
+  animation:fadeIn .4s .15s both;
+}
+.login-card h2{
+  font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;
+  margin-bottom:1.4rem;color:var(--text);
+}
+.login-hint{text-align:center;color:var(--muted);font-size:.76rem;margin-top:.9rem}
+
+/* ══════════════════════════════════════════════
+   PANTALLA: DASHBOARD MAESTRO
+══════════════════════════════════════════════ */
+#screen-dashboard{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:230px;min-height:100vh;background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;z-index:100;
+  transition:transform .3s;
+}
+.sb-brand{
+  padding:1.4rem 1.2rem 1.1rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.7rem;
+}
+.sb-brand-icon{font-size:1.5rem}
+.sb-brand-name{
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--text),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sb-nav{padding:.8rem .6rem;flex:1;display:flex;flex-direction:column;gap:.2rem}
+.nav-btn{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.7rem .9rem;border-radius:var(--r);
+  font-size:.88rem;font-weight:500;color:var(--muted);
+  background:transparent;border:none;width:100%;text-align:left;
+  transition:all .2s;
+}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-btn.active{
+  color:var(--accent2);background:rgba(59,130,246,.1);
+  font-weight:600;border:1px solid rgba(59,130,246,.2);
+}
+.nav-icon{font-size:1rem;width:20px;text-align:center}
+.sb-footer{padding:1rem .8rem;border-top:1px solid var(--border)}
+
+/* Main */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* Topbar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 1.8rem;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+}
+.topbar-l{display:flex;align-items:center;gap:1rem}
+.topbar-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text)}
+.topbar-user{
+  font-size:.82rem;color:var(--muted);
+  background:var(--surf);padding:.3rem .9rem;border-radius:999px;
+  border:1px solid var(--border);
+}
+.burger-btn{
+  display:none;background:transparent;border:none;
+  color:var(--text);font-size:1.3rem;
+}
+
+/* Panel */
+.panel{padding:1.8rem;flex:1;animation:fadeIn .3s}
+
+.panel-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.4rem;flex-wrap:wrap;gap:.8rem;
+}
+.panel-hd h3{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:700}
+
+/* Stats */
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:.9rem;margin-bottom:1.4rem;
+}
+.stat{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.1rem 1.2rem;
+}
+.stat-l{
+  font-size:.7rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted);margin-bottom:.35rem;
+}
+.stat-v{
+  font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;
+}
+.sv-blue{color:var(--accent2)}.sv-green{color:var(--green)}.sv-red{color:var(--red)}.sv-muted{color:var(--muted)}
+
+/* Form card */
+.form-card{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.8rem;max-width:640px;
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.form-actions{display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.2rem}
+
+/* Selector bar */
+.sel-bar{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.1rem 1.4rem;
+  display:flex;align-items:center;gap:1rem;
+  margin-bottom:1.4rem;flex-wrap:wrap;
+}
+.sel-bar label{
+  font-size:.75rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted);white-space:nowrap;
+}
+.sel-bar select{max-width:300px}
+
+/* Info bar alumno */
+.alu-bar{
+  background:linear-gradient(135deg,var(--bg3),var(--surf));
+  border:1px solid var(--border);border-radius:var(--r2);
+  padding:.9rem 1.4rem;margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:2rem;flex-wrap:wrap;font-size:.88rem;
+}
+.alu-bar strong{color:var(--accent2)}
+
+/* Cal footer */
+.cal-ft{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;margin-top:1.4rem;
+  padding:1.1rem 1.4rem;background:var(--surf);
+  border:1px solid var(--border);border-radius:var(--r2);
+}
+.cal-ft-actions{display:flex;gap:.7rem;flex-wrap:wrap}
+.prom-disp{display:flex;align-items:baseline;gap:.5rem}
+.prom-num{
+  font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;
+}
+.prom-num.ok{color:var(--green)}.prom-num.warn{color:var(--orange)}.prom-num.fail{color:var(--red)}
+.save-ok{
+  color:var(--green);font-size:.88rem;font-weight:500;
+  padding:.6rem 1rem;background:rgba(16,185,129,.08);
+  border-radius:var(--r);border-left:3px solid var(--green);margin-top:.8rem;
+  animation:fadeIn .3s;
+}
+
+/* ══════════════════════════════════════════════
+   PANTALLA: ALUMNO
+══════════════════════════════════════════════ */
+#screen-alumno{display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:1}
+
+.alu-header{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+}
+.alu-hd-inner{
+  max-width:1200px;margin:0 auto;padding:.85rem 1.8rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.alu-brand{
+  font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;
+  display:flex;align-items:center;gap:.5rem;color:var(--text);
+}
+.alu-hd-r{display:flex;align-items:center;gap:.8rem}
+.alu-pill{
+  background:var(--surf2);border:1px solid var(--border);
+  padding:.28rem .8rem;border-radius:999px;
+  font-size:.82rem;color:var(--muted);
+}
+
+.alu-main{
+  flex:1;max-width:1200px;margin:0 auto;
+  padding:1.8rem;width:100%;
+}
+
+/* Profile card */
+.profile{
+  display:flex;align-items:center;gap:1.8rem;flex-wrap:wrap;
+  background:linear-gradient(135deg,var(--surf),var(--bg3));
+  border:1px solid var(--border);border-radius:var(--r2);
+  padding:1.6rem 2rem;margin-bottom:1.4rem;animation:fadeIn .4s;
+}
+.profile-av{
+  font-size:2.6rem;background:var(--bg);
+  border-radius:50%;width:68px;height:68px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--border);flex-shrink:0;
+}
+.profile-info{flex:1}
+.profile-info h1{
+  font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.2rem;
+}
+.profile-info p{color:var(--muted);font-size:.88rem}
+.profile-prom{text-align:right;min-width:110px}
+.pp-label{
+  display:block;font-size:.7rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.25rem;
+}
+.pp-val{
+  display:block;font-family:'Syne',sans-serif;font-size:2.2rem;
+  font-weight:800;line-height:1;margin-bottom:.25rem;
+}
+.pp-estado{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .7rem;border-radius:999px}
+
+/* Leyenda */
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;margin-bottom:1.2rem;font-size:.8rem}
+.leg-item{
+  display:flex;align-items:center;gap:.35rem;
+  padding:.28rem .7rem;border-radius:999px;
+  border:1px solid var(--border);background:var(--surf);color:var(--muted);
+}
+.leg-ok{color:var(--green);border-color:rgba(16,185,129,.25)}
+.leg-fail{color:var(--red);border-color:rgba(239,68,68,.25)}
+.leg-extr{color:var(--yellow);border-color:rgba(245,158,11,.25)}
+
+/* Resumen cards */
+.res-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:.9rem;margin-top:1.4rem;animation:fadeIn .5s .2s both;
+}
+.res-card{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.1rem 1.2rem;text-align:center;
+}
+.rc-l{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.3rem}
+.rc-v{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800}
+.rcv-g{color:var(--green)}.rcv-r{color:var(--red)}.rcv-y{color:var(--yellow)}.rcv-b{color:var(--accent2)}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════ */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .burger-btn{display:block}
+  .panel{padding:1rem}
+  .form-row{grid-template-columns:1fr}
+  .alu-main{padding:1rem}
+}
+@media(max-width:480px){
+  .profile{gap:1rem}
+  .profile-prom{text-align:left}
+  .cal-ft{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- Fondo -->
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="bg-orb orb3"></div>
+
+<!-- Toast global -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA LOGIN
+══════════════════════════════════════════════ -->
+<div id="screen-login">
+  <div class="login-wrap">
+
+    <div class="login-logo">
+      <span class="logo-icon">🎓</span>
+      <h1>Sistema Escolar</h1>
+      <p>Gestión de Calificaciones · Ciclo 2024–2025</p>
+    </div>
+
+    <div class="toggle-row">
+      <button class="tb on" id="tb-maestro" onclick="switchLogin('maestro')">
+        <span class="tb-icon">👨‍🏫</span> Maestro
+      </button>
+      <button class="tb" id="tb-alumno" onclick="switchLogin('alumno')">
+        <span class="tb-icon">👨‍🎓</span> Alumno
+      </button>
+    </div>
+
+    <!-- Form maestro -->
+    <div class="login-card" id="lf-maestro">
+      <h2>Acceso Docente</h2>
+      <div class="fg">
+        <label>Usuario</label>
+        <input type="text" id="l-user" placeholder="maestro" autocomplete="username"/>
+      </div>
+      <div class="fg">
+        <label>Contraseña</label>
+        <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <div class="form-error hidden" id="l-err">Usuario o contraseña incorrectos.</div>
+      <button class="btn btn-primary btn-full" onclick="loginMaestro()">Ingresar →</button>
+      <p class="login-hint">Credenciales: <code>maestro</code> / <code>1234</code></p>
+    </div>
+
+    <!-- Form alumno -->
+    <div class="login-card hidden" id="lf-alumno">
+      <h2>Consulta de Alumno</h2>
+      <div class="fg">
+        <label>Matrícula</label>
+        <input type="text" id="l-mat" placeholder="Ej. 2024001" autocomplete="off"/>
+      </div>
+      <div class="form-error hidden" id="l-err-alu">Matrícula no registrada en el sistema.</div>
+      <button class="btn btn-primary btn-full" onclick="loginAlumno()">Consultar →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA DASHBOARD MAESTRO
+══════════════════════════════════════════════ -->
+<div id="screen-dashboard" class="hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <span class="sb-brand-icon">🎓</span>
+      <span class="sb-brand-name">EduSystem</span>
+    </div>
+    <nav class="sb-nav">
+      <button class="nav-btn active" id="nav-0" onclick="showPanel(0)">
+        <span class="nav-icon">👥</span> Lista de Alumnos
+      </button>
+      <button class="nav-btn" id="nav-1" onclick="showPanel(1)">
+        <span class="nav-icon">➕</span> Registrar Alumno
+      </button>
+      <button class="nav-btn" id="nav-2" onclick="showPanel(2)">
+        <span class="nav-icon">📝</span> Calificaciones
+      </button>
+    </nav>
+    <div class="sb-footer">
+      <button class="btn btn-ghost btn-full btn-sm" onclick="doLogout()">⬅ Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-l">
+        <button class="burger-btn" onclick="toggleSB()">☰</button>
+        <span class="topbar-title" id="tp-title">Lista de Alumnos</span>
+      </div>
+      <span class="topbar-user">👨‍🏫 Maestro</span>
+    </header>
+
+    <!-- Panel 0: Alumnos -->
+    <div class="panel" id="panel-0">
+      <div class="panel-hd">
+        <h3>Alumnos Registrados</h3>
+        <button class="btn btn-primary btn-sm" onclick="showPanel(1)">+ Nuevo Alumno</button>
+      </div>
+      <div class="stats" id="stats-bar"></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>#</th><th>Matrícula</th><th>Nombre</th>
+            <th>Materias con Final</th><th>Promedio</th><th>Estado</th><th>Acción</th>
+          </tr></thead>
+          <tbody id="tb-alumnos"></tbody>
+        </table>
+        <p class="hidden c-null" id="empty-msg" style="text-align:center;padding:2.5rem;font-style:italic">
+          Aún no hay alumnos. ¡Registra el primero!
+        </p>
+      </div>
+    </div>
+
+    <!-- Panel 1: Registro -->
+    <div class="panel hidden" id="panel-1">
+      <div class="panel-hd"><h3>Registrar Nuevo Alumno</h3></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="fg">
+            <label>Nombre Completo</label>
+            <input type="text" id="rg-nom" placeholder="Ej. Ana García López"/>
+          </div>
+          <div class="fg">
+            <label>Matrícula</label>
+            <input type="text" id="rg-mat" placeholder="Ej. 2024001"/>
+          </div>
+        </div>
+        <div class="form-error hidden" id="rg-err"></div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="showPanel(0)">Cancelar</button>
+          <button class="btn btn-primary" onclick="registrar()">Guardar Alumno</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Calificaciones -->
+    <div class="panel hidden" id="panel-2">
+      <div class="panel-hd"><h3>Captura de Calificaciones</h3></div>
+
+      <div class="sel-bar">
+        <label>Alumno:</label>
+        <select id="sel-alu" onchange="loadCal()">
+          <option value="">— Selecciona un alumno —</option>
+        </select>
+      </div>
+
+      <div id="cal-wrap" class="hidden">
+        <div class="alu-bar" id="alu-bar"></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr>
+              <th>#</th><th>Asignatura</th>
+              <th>P1</th><th>P2</th><th>P3</th><th>P4</th>
+              <th>Final</th><th>Estado</th><th>Extraordinario</th><th>Cal. Efectiva</th>
+            </tr></thead>
+            <tbody id="tb-cal"></tbody>
+          </table>
+        </div>
+        <div class="cal-ft">
+          <div class="prom-disp" id="prom-disp">
+            <span style="color:var(--muted);font-size:.85rem">Promedio General:</span>
+            <span class="prom-num" id="prom-num">—</span>
+          </div>
+          <div class="cal-ft-actions">
+            <button class="btn btn-secondary" onclick="calcProm()">🧮 Calcular Promedio</button>
+            <button class="btn btn-primary" onclick="guardarCal()">💾 Guardar</button>
+          </div>
+        </div>
+        <div class="save-ok hidden" id="save-ok">✅ Calificaciones guardadas correctamente.</div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /dashboard -->
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA ALUMNO
+══════════════════════════════════════════════ -->
+<div id="screen-alumno" class="hidden">
+  <header class="alu-header">
+    <div class="alu-hd-inner">
+      <div class="alu-brand">🎓 Sistema Escolar</div>
+      <div class="alu-hd-r">
+        <span class="alu-pill" id="alu-pill">—</span>
+        <button class="btn btn-ghost btn-sm" onclick="doLogout()">⬅ Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="alu-main">
+    <div class="profile" id="profile-card"></div>
+    <div class="legend">
+      <span class="leg-item leg-ok">✅ Aprobado ≥6</span>
+      <span class="leg-item leg-fail">❌ Reprobado &lt;6</span>
+      <span class="leg-item leg-extr">⭐ Con Extraordinario</span>
+      <span class="leg-item">⏳ Sin captura</span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>#</th><th>Asignatura</th>
+          <th>P1</th><th>P2</th><th>P3</th><th>P4</th>
+          <th>Final</th><th>Extraordinario</th><th>Cal. Efectiva</th><th>Estado</th>
+        </tr></thead>
+        <tbody id="tb-alu"></tbody>
+      </table>
+    </div>
+    <div class="res-grid" id="res-grid"></div>
+  </main>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   DATA.JS — CONSTANTES, LÓGICA, LOCALSTORAGE
+═══════════════════════════════════════════════════════ */
+const CRED = { u:'maestro', p:'1234' };
+
+const MATERIAS = [
+  'Tecnología de la Información y la Comunicación',
+  'De la Información al Conocimiento',
+  'El Lenguaje en la Relación del Hombre con el Mundo',
+  'Textos y Visiones del Mundo',
+  'Argumentación',
+  'Mi Mundo en Otra Lengua',
+  'Mi Vida en Otra Lengua',
+  'Ser Social y Sociedad',
+  'Sociedad Mexicana Contemporánea',
+  'Transformaciones en el Mundo Contemporáneo',
+  'Representaciones Simbólicas y Algoritmos',
+  'Matemáticas y Representaciones del Sistema Natural',
+  'Variación en Procesos Sociales',
+  'Universo Natural',
+  'Hacia un Desarrollo Sustentable',
+  'Evolución y sus Repercusiones Sociales',
+  'Estadística en Fenómenos Naturales y Procesos Sociales',
+  'Cálculo en Fenómenos Naturales y Procesos Sociales',
+  'Dinámica en la Naturaleza: el Movimiento',
+  'Optimización en Sistemas Naturales',
+  'Impacto de las Ciencias y la Tecnología',
+  'Tecnologías Emergentes en la Resolución de Problemas',
+  'Tecnologías Emergentes para la Administración y Gestión'
+];
+
+/* — Estructura vacía de calificaciones — */
+const calVacia = () => ({ p1:'',p2:'',p3:'',p4:'',final:'',extr:'' });
+
+/* — Crear alumno nuevo — */
+const crearAlu = (nom,mat) => {
+  const ms = {};
+  MATERIAS.forEach(m => { ms[m] = calVacia(); });
+  return { nom, mat, ms };
+};
+
+/* — LocalStorage — */
+const getAlus = () => JSON.parse(localStorage.getItem('alus')||'[]');
+const saveAlus = a => localStorage.setItem('alus', JSON.stringify(a));
+const getAlu = mat => getAlus().find(a=>a.mat===mat)||null;
+const updAlu = alu => {
+  const alus = getAlus();
+  const i = alus.findIndex(a=>a.mat===alu.mat);
+  if(i>=0){ alus[i]=alu; saveAlus(alus); return true; }
+  return false;
+};
+const addAlu = (nom,mat) => {
+  nom=nom.trim(); mat=mat.trim();
+  if(!nom||!mat) return 'Nombre y matrícula son obligatorios.';
+  if(getAlus().find(a=>a.mat===mat)) return `La matrícula "${mat}" ya existe.`;
+  const alus = getAlus();
+  alus.push(crearAlu(nom,mat));
+  saveAlus(alus);
+  return null;
+};
+
+/* — Sesión — */
+const setSesion = (tipo,mat=null) => localStorage.setItem('ses',JSON.stringify({tipo,mat}));
+const getSesion = () => { try{return JSON.parse(localStorage.getItem('ses')||'null')}catch{return null} };
+const clearSes = () => localStorage.removeItem('ses');
+
+/* — Lógica de calificaciones — */
+const pCal = v => { const n=parseFloat(v); return isNaN(n)?null:Math.min(10,Math.max(0,n)); };
+const reprueba = cal => { const f=pCal(cal.final); return f!==null&&f<6; };
+const efectiva = cal => { const e=pCal(cal.extr); return e!==null?e:pCal(cal.final); };
+const promGen = alu => {
+  const vs = MATERIAS.map(m=>efectiva(alu.ms[m])).filter(v=>v!==null);
+  if(!vs.length) return null;
+  return Math.round(vs.reduce((s,v)=>s+v,0)/vs.length*100)/100;
+};
+
+/* ═══════════════════════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════════════════════ */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+let toastT;
+function toast(msg,tipo='ok'){
+  const el = document.getElementById('toast');
+  el.textContent=msg; el.className=tipo; el.style.display='block';
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>{ el.style.display='none'; el.style.opacity='1'; },300); },3000);
+}
+
+function showScreen(id){
+  ['screen-login','screen-dashboard','screen-alumno'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s!==id);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════════════ */
+function switchLogin(modo){
+  document.getElementById('lf-maestro').classList.toggle('hidden', modo!=='maestro');
+  document.getElementById('lf-alumno').classList.toggle('hidden', modo!=='alumno');
+  document.getElementById('tb-maestro').classList.toggle('on', modo==='maestro');
+  document.getElementById('tb-alumno').classList.toggle('on', modo==='alumno');
+  document.getElementById('l-err').classList.add('hidden');
+  document.getElementById('l-err-alu').classList.add('hidden');
+}
+
+function loginMaestro(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  const err=document.getElementById('l-err');
+  if(u===CRED.u&&p===CRED.p){
+    setSesion('maestro');
+    showScreen('screen-dashboard');
+    renderAlumnos();
+  } else {
+    err.classList.remove('hidden');
+  }
+}
+
+function loginAlumno(){
+  const mat=document.getElementById('l-mat').value.trim();
+  const err=document.getElementById('l-err-alu');
+  if(!mat){ err.textContent='Ingresa tu matrícula.'; err.classList.remove('hidden'); return; }
+  const alu=getAlu(mat);
+  if(alu){ setSesion('alumno',mat); showScreen('screen-alumno'); renderAlumnoVista(alu); }
+  else { err.classList.remove('hidden'); }
+}
+
+function doLogout(){
+  clearSes();
+  showScreen('screen-login');
+  document.getElementById('l-user').value='';
+  document.getElementById('l-pass').value='';
+  document.getElementById('l-mat').value='';
+}
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD — NAVEGACIÓN
+═══════════════════════════════════════════════════════ */
+const PANEL_TITLES = ['Lista de Alumnos','Registrar Alumno','Calificaciones'];
+
+function showPanel(n){
+  [0,1,2].forEach(i=>{
+    document.getElementById(`panel-${i}`).classList.toggle('hidden',i!==n);
+    document.getElementById(`nav-${i}`).classList.toggle('active',i===n);
+  });
+  document.getElementById('tp-title').textContent = PANEL_TITLES[n];
+  if(n===0) renderAlumnos();
+  if(n===2) llenarSelect();
+  // cerrar sidebar mobile
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSB(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+/* ═══════════════════════════════════════════════════════
+   PANEL 0 — LISTA DE ALUMNOS
+═══════════════════════════════════════════════════════ */
+function renderAlumnos(){
+  const alus = getAlus();
+  const tbody = document.getElementById('tb-alumnos');
+  const empty = document.getElementById('empty-msg');
+
+  // Stats
+  const ap = alus.filter(a=>{ const p=promGen(a); return p!==null&&p>=6; }).length;
+  const rp = alus.filter(a=>{ const p=promGen(a); return p!==null&&p<6; }).length;
+  const sd = alus.filter(a=>promGen(a)===null).length;
+  document.getElementById('stats-bar').innerHTML=`
+    <div class="stat"><div class="stat-l">Total</div><div class="stat-v sv-blue">${alus.length}</div></div>
+    <div class="stat"><div class="stat-l">Aprobados</div><div class="stat-v sv-green">${ap}</div></div>
+    <div class="stat"><div class="stat-l">Reprobados</div><div class="stat-v sv-red">${rp}</div></div>
+    <div class="stat"><div class="stat-l">Sin datos</div><div class="stat-v sv-muted">${sd}</div></div>
+  `;
+
+  if(!alus.length){ tbody.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = alus.map((a,i)=>{
+    const pr = promGen(a);
+    const capturadas = MATERIAS.filter(m=>pCal(a.ms[m].final)!==null).length;
+    const pc = pr===null?'var(--muted)':pr>=6?'var(--green)':'var(--red)';
+    const badge = pr===null
+      ? `<span class="badge badge-blue">⏳ Sin datos</span>`
+      : pr>=6
+      ? `<span class="badge badge-green">✅ Aprobado</span>`
+      : `<span class="badge badge-red">❌ Reprobado</span>`;
+    return `<tr>
+      <td class="c-null">${i+1}</td>
+      <td><code>${esc(a.mat)}</code></td>
+      <td><strong>${esc(a.nom)}</strong></td>
+      <td><span class="badge badge-blue">${capturadas}/${MATERIAS.length}</span></td>
+      <td style="font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:${pc}">${pr!==null?pr.toFixed(2):'—'}</td>
+      <td>${badge}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="irACal('${esc(a.mat)}')">✏️ Editar</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function irACal(mat){
+  showPanel(2);
+  setTimeout(()=>{
+    document.getElementById('sel-alu').value=mat;
+    loadCal();
+  },60);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PANEL 1 — REGISTRO
+═══════════════════════════════════════════════════════ */
+function registrar(){
+  const nom = document.getElementById('rg-nom').value;
+  const mat = document.getElementById('rg-mat').value;
+  const errEl = document.getElementById('rg-err');
+  const err = addAlu(nom,mat);
+  if(err){ errEl.textContent=err; errEl.classList.remove('hidden'); return; }
+  errEl.classList.add('hidden');
+  document.getElementById('rg-nom').value='';
+  document.getElementById('rg-mat').value='';
+  showPanel(0);
+  toast('✅ Alumno registrado exitosamente.');
+}
+
+/* ═══════════════════════════════════════════════════════
+   PANEL 2 — CALIFICACIONES
+═══════════════════════════════════════════════════════ */
+function llenarSelect(){
+  const sel = document.getElementById('sel-alu');
+  const alus = getAlus();
+  sel.innerHTML = '<option value="">— Selecciona un alumno —</option>';
+  alus.forEach(a=>{
+    sel.innerHTML += `<option value="${esc(a.mat)}">${esc(a.nom)} (${esc(a.mat)})</option>`;
+  });
+  document.getElementById('cal-wrap').classList.add('hidden');
+}
+
+function loadCal(){
+  const mat = document.getElementById('sel-alu').value;
+  const wrap = document.getElementById('cal-wrap');
+  if(!mat){ wrap.classList.add('hidden'); return; }
+  const alu = getAlu(mat);
+  if(!alu){ wrap.classList.add('hidden'); return; }
+
+  wrap.classList.remove('hidden');
+  document.getElementById('save-ok').classList.add('hidden');
+
+  const pr = promGen(alu);
+  const pc = pr===null?'var(--muted)':pr>=6?'var(--green)':'var(--red)';
+  document.getElementById('alu-bar').innerHTML=`
+    <span>👨‍🎓 <strong>${esc(alu.nom)}</strong></span>
+    <span>Matrícula: <strong>${esc(alu.mat)}</strong></span>
+    <span>Promedio actual: <strong style="color:${pc}">${pr!==null?pr.toFixed(2):'—'}</strong></span>
+  `;
+
+  renderFilasCal(alu);
+  calcProm();
+}
+
+function renderFilasCal(alu){
+  const tbody = document.getElementById('tb-cal');
+  tbody.innerHTML = MATERIAS.map((m,i)=>{
+    const c = alu.ms[m];
+    const rep = reprueba(c);
+    const ef = efectiva(c);
+    const fv = pCal(c.final);
+    const ev = pCal(c.extr);
+
+    const estadoBadge = fv===null
+      ? `<span class="badge badge-blue">⏳</span>`
+      : rep&&ev===null ? `<span class="badge badge-red">❌ Reprobado</span>`
+      : rep&&ev!==null ? `<span class="badge badge-yellow">⭐ Extr.</span>`
+      : `<span class="badge badge-green">✅ Aprobado</span>`;
+
+    const extrCell = rep
+      ? `<input type="number" class="ci" id="ex_${i}" min="0" max="10" step="0.1"
+             value="${c.extr}" placeholder="0–10"
+             oninput="onCi(this,${i})">`
+      : `<span class="c-null" style="font-size:.8rem">N/A</span>`;
+
+    const efStr = ef===null
+      ? `<span class="c-null">—</span>`
+      : `<span class="${ef>=6?'c-ok':'c-fail'}" style="font-size:.95rem">${ef.toFixed(1)}</span>`;
+
+    const fClass = fv===null?'':fv>=6?'ok':'fail';
+
+    return `<tr id="row_${i}">
+      <td class="c-null">${i+1}</td>
+      <td><strong style="font-size:.84rem">${esc(m)}</strong></td>
+      <td><input type="number" class="ci" id="p1_${i}" min="0" max="10" step="0.1" value="${c.p1}" placeholder="—" oninput="onCi(this,${i})"></td>
+      <td><input type="number" class="ci" id="p2_${i}" min="0" max="10" step="0.1" value="${c.p2}" placeholder="—" oninput="onCi(this,${i})"></td>
+      <td><input type="number" class="ci" id="p3_${i}" min="0" max="10" step="0.1" value="${c.p3}" placeholder="—" oninput="onCi(this,${i})"></td>
+      <td><input type="number" class="ci" id="p4_${i}" min="0" max="10" step="0.1" value="${c.p4}" placeholder="—" oninput="onCi(this,${i})"></td>
+      <td><input type="number" class="ci ${fClass}" id="fn_${i}" min="0" max="10" step="0.1" value="${c.final}" placeholder="—" oninput="onFinal(this,${i})"></td>
+      <td id="st_${i}">${estadoBadge}</td>
+      <td id="ex-cell_${i}">${extrCell}</td>
+      <td id="ef_${i}">${efStr}</td>
+    </tr>`;
+  }).join('');
+}
+
+function onCi(el){
+  const v=parseFloat(el.value);
+  if(el.value!==''&&(isNaN(v)||v<0||v>10)) el.style.borderColor='var(--red)';
+  else el.style.borderColor='';
+  calcProm();
+}
+
+function onFinal(el,i){
+  const v = parseFloat(el.value);
+  if(el.value!==''&&(isNaN(v)||v<0||v>10)){ el.style.borderColor='var(--red)'; return; }
+  el.style.borderColor='';
+  // Color input
+  if(el.value!==''){
+    el.className = `ci ${v>=6?'ok':'fail'}`;
+  }
+  // ¿Reprueba?
+  const rep = el.value!==''&&v<6;
+  const exCell = document.getElementById(`ex-cell_${i}`);
+  const stCell = document.getElementById(`st_${i}`);
+  if(rep){
+    const curExtr = document.getElementById(`ex_${i}`)?.value||'';
+    exCell.innerHTML=`<input type="number" class="ci" id="ex_${i}" min="0" max="10" step="0.1"
+        value="${curExtr}" placeholder="0–10" oninput="onCi(this,${i})">`;
+    stCell.innerHTML=`<span class="badge badge-red">❌ Reprobado</span>`;
+  } else {
+    exCell.innerHTML=`<span class="c-null" style="font-size:.8rem">N/A</span>`;
+    stCell.innerHTML = el.value===''
+      ? `<span class="badge badge-blue">⏳</span>`
+      : `<span class="badge badge-green">✅ Aprobado</span>`;
+  }
+  actualizarEfectiva(i);
+  calcProm();
+}
+
+function actualizarEfectiva(i){
+  const fn = pCal(document.getElementById(`fn_${i}`)?.value);
+  const ex = pCal(document.getElementById(`ex_${i}`)?.value);
+  const ef = ex!==null?ex:fn;
+  const cell = document.getElementById(`ef_${i}`);
+  if(!cell) return;
+  cell.innerHTML = ef===null
+    ? `<span class="c-null">—</span>`
+    : `<span class="${ef>=6?'c-ok':'c-fail'}" style="font-size:.95rem">${ef.toFixed(1)}</span>`;
+}
+
+function calcProm(){
+  const aluTemp = leerUI();
+  if(!aluTemp) return;
+  const pr = promGen(aluTemp);
+  const numEl = document.getElementById('prom-num');
+  if(pr===null){
+    numEl.textContent='—'; numEl.className='prom-num';
+  } else {
+    numEl.textContent = pr.toFixed(2);
+    numEl.className = `prom-num ${pr>=8?'ok':pr>=6?'warn':'fail'}`;
+  }
+  // Actualizar celdas efectivas
+  MATERIAS.forEach((_,i)=>actualizarEfectiva(i));
+}
+
+function leerUI(){
+  const mat = document.getElementById('sel-alu')?.value;
+  if(!mat) return null;
+  const alu = getAlu(mat);
+  if(!alu) return null;
+  const ms = {};
+  MATERIAS.forEach((m,i)=>{
+    ms[m]={
+      p1:  document.getElementById(`p1_${i}`)?.value??'',
+      p2:  document.getElementById(`p2_${i}`)?.value??'',
+      p3:  document.getElementById(`p3_${i}`)?.value??'',
+      p4:  document.getElementById(`p4_${i}`)?.value??'',
+      final: document.getElementById(`fn_${i}`)?.value??'',
+      extr:  document.getElementById(`ex_${i}`)?.value??'',
+    };
+  });
+  return {...alu, ms};
+}
+
+function guardarCal(){
+  const aluTemp = leerUI();
+  if(!aluTemp){ toast('Selecciona un alumno primero.','err'); return; }
+  // Validar
+  for(let i=0;i<MATERIAS.length;i++){
+    const m = MATERIAS[i];
+    for(const k of ['p1','p2','p3','p4','final','extr']){
+      const v = aluTemp.ms[m][k];
+      if(v!==''&&v!==null){
+        const n=parseFloat(v);
+        if(isNaN(n)||n<0||n>10){
+          toast(`❌ ${m}: valor "${v}" inválido (0–10).`,'err'); return;
+        }
+      }
+    }
+  }
+  // Normalizar
+  MATERIAS.forEach(m=>{
+    for(const k of ['p1','p2','p3','p4','final','extr']){
+      const n=pCal(aluTemp.ms[m][k]);
+      aluTemp.ms[m][k]=n!==null?n:'';
+    }
+  });
+  updAlu(aluTemp);
+  loadCal();
+  const ok = document.getElementById('save-ok');
+  ok.classList.remove('hidden');
+  setTimeout(()=>ok.classList.add('hidden'),4000);
+}
+
+/* ═══════════════════════════════════════════════════════
+   VISTA ALUMNO
+═══════════════════════════════════════════════════════ */
+function renderAlumnoVista(alu){
+  document.getElementById('alu-pill').textContent = alu.mat;
+
+  const pr = promGen(alu);
+  const pc = pr===null?'var(--muted)':pr>=6?'var(--green)':'var(--red)';
+  const estadoTxt = pr===null?'Sin datos':pr>=6?'✅ Aprobado':'❌ Reprobado';
+  const estadoBg = pr===null?'var(--surf)':pr>=6?'rgba(16,185,129,.12)':'rgba(239,68,68,.12)';
+  const estadoBd = pr===null?'var(--border)':pr>=6?'rgba(16,185,129,.35)':'rgba(239,68,68,.35)';
+
+  document.getElementById('profile-card').innerHTML=`
+    <div class="profile-av">🎒</div>
+    <div class="profile-info">
+      <h1>${esc(alu.nom)}</h1>
+      <p>Matrícula: <strong>${esc(alu.mat)}</strong></p>
+    </div>
+    <div class="profile-prom">
+      <span class="pp-label">Promedio General</span>
+      <span class="pp-val" style="color:${pc}">${pr!==null?pr.toFixed(2):'—'}</span>
+      <span class="pp-estado" style="background:${estadoBg};color:${pc};border:1px solid ${estadoBd}">${estadoTxt}</span>
+    </div>
+  `;
+
+  let aprobadas=0,reprobadas=0,conExtr=0,sinCap=0;
+  const tbody = document.getElementById('tb-alu');
+
+  tbody.innerHTML = MATERIAS.map((m,i)=>{
+    const c = alu.ms[m];
+    const fv = pCal(c.final);
+    const ev = pCal(c.extr);
+    const ef = efectiva(c);
+    const rep = reprueba(c);
+
+    if(fv===null) sinCap++;
+    else if(ev!==null){ conExtr++; ev>=6?aprobadas++:reprobadas++; }
+    else if(rep) reprobadas++;
+    else aprobadas++;
+
+    const fmtP = v=>{ const n=pCal(v); return n===null?`<span class="c-null">—</span>`:`<span class="${n>=6?'c-ok':'c-fail'}">${n.toFixed(1)}</span>`; };
+
+    const extrDisp = ev!==null
+      ? `<span class="c-extr">⭐ ${ev.toFixed(1)}</span>`
+      : rep ? `<span class="badge badge-yellow" style="font-size:.72rem">Pendiente</span>`
+      : `<span class="c-null">N/A</span>`;
+
+    const efDisp = ef===null
+      ? `<span class="c-null">—</span>`
+      : `<span class="${ef>=6?'c-ok':'c-fail'}" style="font-weight:700;font-size:.95rem">${ef.toFixed(1)}</span>`;
+
+    let stBadge;
+    if(fv===null) stBadge=`<span class="badge badge-blue">⏳</span>`;
+    else if(ev!==null) stBadge=ev>=6?`<span class="badge badge-yellow">⭐ Extr. Aprobado</span>`:`<span class="badge badge-red">❌ Extr. Reprobado</span>`;
+    else if(rep) stBadge=`<span class="badge badge-red">❌ Reprobado</span>`;
+    else stBadge=`<span class="badge badge-green">✅ Aprobado</span>`;
+
+    const rowBg = rep&&ev===null?'rgba(239,68,68,.03)':ev!==null?'rgba(245,158,11,.025)':'';
+
+    return `<tr style="background:${rowBg}">
+      <td class="c-null">${i+1}</td>
+      <td><strong style="font-size:.84rem">${esc(m)}</strong></td>
+      <td>${fmtP(c.p1)}</td><td>${fmtP(c.p2)}</td>
+      <td>${fmtP(c.p3)}</td><td>${fmtP(c.p4)}</td>
+      <td>${fmtP(c.final)}</td>
+      <td>${extrDisp}</td>
+      <td>${efDisp}</td>
+      <td>${stBadge}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('res-grid').innerHTML=`
+    <div class="res-card"><div class="rc-l">Total Materias</div><div class="rc-v rcv-b">${MATERIAS.length}</div></div>
+    <div class="res-card"><div class="rc-l">Aprobadas</div><div class="rc-v rcv-g">${aprobadas}</div></div>
+    <div class="res-card"><div class="rc-l">Reprobadas</div><div class="rc-v rcv-r">${reprobadas}</div></div>
+    <div class="res-card"><div class="rc-l">Con Extraordinario</div><div class="rc-v rcv-y">${conExtr}</div></div>
+    <div class="res-card"><div class="rc-l">Sin Captura</div><div class="rc-v">${sinCap}</div></div>
+    <div class="res-card"><div class="rc-l">Promedio</div><div class="rc-v ${pr===null?'':pr>=6?'rcv-g':'rcv-r'}">${pr!==null?pr.toFixed(2):'—'}</div></div>
+  `;
+}
+
+/* ═══════════════════════════════════════════════════════
+   INICIALIZACIÓN
+═══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  // Enter en login
+  document.getElementById('l-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') loginMaestro(); });
+  document.getElementById('l-user').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('l-pass').focus(); });
+  document.getElementById('l-mat').addEventListener('keydown',e=>{ if(e.key==='Enter') loginAlumno(); });
+  document.getElementById('rg-nom').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('rg-mat').focus(); });
+  document.getElementById('rg-mat').addEventListener('keydown',e=>{ if(e.key==='Enter') registrar(); });
+
+  // Restaurar sesión
+  const ses = getSesion();
+  if(ses?.tipo==='maestro'){
+    showScreen('screen-dashboard'); renderAlumnos();
+  } else if(ses?.tipo==='alumno'){
+    const alu = getAlu(ses.mat);
+    if(alu){ showScreen('screen-alumno'); renderAlumnoVista(alu); }
+    else { clearSes(); }
+  }
+});
+</script>
+</body>
+</html>
